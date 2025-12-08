@@ -5,56 +5,53 @@ public class Main {
 
     public static void showMenu() {
         Scanner sc = new Scanner(System.in);
-        String sir = ""; // Initializare
+        String sir = "";
 
-        System.out.println(" Sa se citeasca o gramatica independenta de context sub forma de sir de caractere.");
-        System.out.println(" Citirea se face de la tastatura si din fisier.\n");
-
-        System.out.println("---[ REGULI DE UTILIZARE ]------------------------------------------------------------");
-        System.out.println("    1. Primul simbol din prima productie reprezinta axioma (simbolul de start).");
-        System.out.println("    2. Simbolul de separare dintre productii este $.");
-        System.out.println("    3. Simbolurile neterminale sunt scrise cu litere mari.");
-        System.out.println("    4. Simbolurile terminale sunt scrise cu litere mici.");
-        System.out.println("    5. Secventa vida va fi @.");
+        System.out.println("---[ REGULI ]-------------------------------------------------------");
+        System.out.println("    1. Primul simbol din prima productie reprezinta axioma (simbolul de start); ");
+        System.out.println("    2. Simbolul de separare dintre productii este $; ");
+        System.out.println("    3. Simbolurile neterminale sunt scrise cu litere mari; ");
+        System.out.println("    4. Simbolurile terminale sunt scrise cu litere mici; ");
+        System.out.println("    5. Secventa vida va fi @;");
         System.out.println("    6. Simbolul care marcheaza sfarsitul gramaticii este &.");
-        System.out.println("--------------------------------------------------------------------------------------\n");
+        System.out.println("-----------------------------------------------------------------------------------\n");
 
         while (true) {
-            System.out.println("\n---[ MENIU ]--------------------------------------------------------------------------");
-            System.out.println(" Selectati o optiune din meniu:");
-            System.out.println("    1. Citirea gramaticii din fisier.");
-            System.out.println("    2. Citirea gramaticii din tastatura.");
-            System.out.println("    3. Iesire din program.");
-            System.out.println("======================================================================================");
+            System.out.println("\n---[ MENIU ]--------------------------------------------------------------------");
+            System.out.println(" Alegere optiune: ");
+            System.out.println("    1. Citim gramatica din fisier");
+            System.out.println("    2. Citim gramatica de la tastatura");
+            System.out.println("    3. Exit program");
+            System.out.println("====================-==============================================\n");
 
             System.out.print(" Optiunea dvs: ");
             String option = sc.nextLine();
-            boolean needsValidation = false;
+            boolean needsValid = false;
 
             switch (option) {
                 case "1": {
                     sir = readFromFile();
                     if (!sir.isEmpty())
-                        needsValidation = true;
+                        needsValid = true;
                     break;
                 }
                 case "2": {
-                    System.out.print("Introduceti sirul (ex: SAB$AaA$A@$Ba&): ");
+                    System.out.print("Dati sirul (ex: SAB$AaA$A@$Ba&): ");
                     sir = sc.nextLine();
-                    needsValidation = true;
+                    needsValid = true;
                     break;
                 }
                 case "3":
-                    System.out.println("La revedere!");
+                    System.out.println("Ati iesit din program");
                     System.exit(0);
                 default:
-                    System.out.println("Optiune invalida!");
+                    System.out.println("Optiune invalida");
                     continue;
             }
 
-            if (needsValidation) {
+            if (needsValid) {
                 if (checkIfValid(sir)) {
-                    System.out.println("\n[SUCCES] Gramatica este valida.");
+                    System.out.println("\nGramatica e valida");
                     writeFinal(sir);
                 }
             }
@@ -63,50 +60,51 @@ public class Main {
 
     static boolean checkIfValid(String sir) {
         if (sir == null || sir.isEmpty()) {
-            System.out.println("[Eroare] Sirul este gol.");
+            System.out.println("Sirul e gol");
             return false;
         }
 
+        if (sir.charAt(0) != 'S') {
+            System.out.println("Primul simbol trebuie sa fie S");
+            return false;
+        }
 
-        // dar daca cerinta ta e strict 'S', poti lasa sir.charAt(0) != 'S'
         if (!Character.isUpperCase(sir.charAt(0))) {
-            System.out.println("[Eroare] Primul simbol (axioma) trebuie sa fie o litera mare.");
+            System.out.println("Primul simbol trebuie sa fie o litera mare.");
             return false;
         }
 
         if (sir.charAt(sir.length() - 1) != '&') {
-            System.out.println("[Eroare] Gramatica trebuie sa se termine cu '&'.");
+            System.out.println("Gramatica trebuie sa se termine cu &");
             return false;
         }
 
-        // Eliminam & pentru validarea interna
-        String sirDeVerificat = sir.substring(0, sir.length() - 1);
-        String[] splittedSir = sirDeVerificat.split("\\$");
+        String chekingSir = sir.substring(0, sir.length() - 1);
+        String[] splittedSir = chekingSir.split("\\$");
 
         for (String s : splittedSir) {
             if (s.length() < 2) {
-                System.out.println("[Eroare] O regula este prea scurta sau goala: " + s);
+                System.out.println("O regula este prea scurta sau goala: " + s);
                 return false;
             }
 
             for (int i = 0; i < s.length(); i++) {
                 char character = s.charAt(i);
 
-                // Partea stanga (LHS)
                 if (i == 0) {
                     if (!Character.isUpperCase(character)) {
-                        System.out.println("[Eroare] Partea stanga a productiei '" + s + "' trebuie sa fie litera mare.");
+                        System.out.println("Partea stanga a productiei '" + s + "' trebuie sa fie litera mare.");
                         return false;
                     }
                 }
-                // Partea dreapta (RHS)
+
                 else {
                     if (character == '@' && s.length() != 2) {
-                        System.out.println("[Eroare] Simbolul vid '@' trebuie sa fie singur in partea dreapta (ex: A@).");
+                        System.out.println("Simbolul vid trebuie sa fie in partea drapta singur");
                         return false;
                     }
                     if (!(Character.isUpperCase(character) || Character.isLowerCase(character) || character == '@')) {
-                        System.out.println("[Eroare] Caracter invalid gasit: '" + character + "'.");
+                        System.out.println("Caracter invalid: '" + character + "'.");
                         return false;
                     }
                 }
@@ -117,20 +115,20 @@ public class Main {
 
     static String readFromFile() {
         try {
-            return new Scanner(new File("src/grammar.txt")).useDelimiter("\\Z").next();
+            return new Scanner(new File("src/grammar.txt")).next();
         } catch (Exception e) {
-            System.out.println("[Eroare] Nu s-a putut citi din fisier: " + e.getMessage());
+            System.out.println("Nu se poate deschide fisierul" + e.getMessage());
             return "";
         }
     }
 
     static void writeFinal(String sir) {
-        // 1. Pregatim structurile de date (Set pentru a evita duplicatele si a sorta automat)
-        Set<Character> vn = new TreeSet<>();
-        Set<Character> vt = new TreeSet<>();
+
+        Set<Character> neterminal = new TreeSet<>();
+        Set<Character> terminal = new TreeSet<>();
         List<String> productiiFormate = new ArrayList<>();
 
-        // Eliminam '&' de la final
+
         String continut = sir.substring(0, sir.length() - 1);
         String[] reguli = continut.split("\\$");
 
@@ -139,42 +137,43 @@ public class Main {
 
 
         for (String regula : reguli) {
-            char lhs = regula.charAt(0);
-            String rhs = regula.substring(1);
+            char stanga = regula.charAt(0);
+            String dreapta = regula.substring(1);
 
 
-            vn.add(lhs);
+            neterminal.add(stanga);
 
 
-            for (char c : rhs.toCharArray()) {
+            for (char c : dreapta.toCharArray()) {
                 if (Character.isUpperCase(c)) {
-                    vn.add(c);
+                    neterminal.add(c);
                 } else if (Character.isLowerCase(c)) {
-                    vt.add(c);
+                    terminal.add(c);
                 }
 
             }
 
 
-            String rhsAfisat = rhs.replace("@", "λ");
-            productiiFormate.add(lhs + " -> " + rhsAfisat);
+            String rhsAfisat = dreapta.replace("@", "λ");
+            productiiFormate.add(stanga + " -> " + rhsAfisat);
         }
 
 
-        System.out.println("--------------------------------------------------------------------------------------");
-        System.out.println("Rezultate Analiza:");
+        System.out.println("---------------------------------------------------------------------------------");
 
 
-        System.out.println("S simbolul de start (" + simbolStart + ")");
+        System.out.println(simbolStart + " simbolul de start");
 
 
         System.out.print("Vn = { ");
-        for (Character c : vn) System.out.print(c + " ");
+        for (Character c : neterminal)
+            System.out.print(c + " ");
         System.out.println("}");
 
 
         System.out.print("Vt = { ");
-        for (Character c : vt) System.out.print(c + " ");
+        for (Character c : terminal)
+            System.out.print(c + " ");
 
         if (sir.contains("@")) {
             System.out.print("λ ");
@@ -182,7 +181,7 @@ public class Main {
         System.out.println("}");
 
 
-        System.out.println("Productii (P):");
+
         for (int i = 0; i < productiiFormate.size(); i++) {
             System.out.print(productiiFormate.get(i));
 
